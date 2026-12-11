@@ -479,43 +479,62 @@ class _SmartFarmHomeState extends State<_SmartFarmHome> {
   }
 
   Widget _loginScreen() {
-    final compact = MediaQuery.sizeOf(context).height < 720;
+    final viewport = MediaQuery.sizeOf(context);
+    final landscape = viewport.width >= 700;
+    final compact = viewport.height < 680;
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
+            constraints: BoxConstraints(maxWidth: landscape ? 770 : 460),
             child: ListView(
               shrinkWrap: true,
-              padding: EdgeInsets.symmetric(horizontal: 22, vertical: compact ? 12 : 26),
+              padding: EdgeInsets.symmetric(
+                horizontal: landscape ? 18 : 22,
+                vertical: compact ? 10 : 26,
+              ),
               children: [
-                Center(child: SizedBox(height: compact ? 43 : 62, child: _logo(width: 270))),
-                SizedBox(height: compact ? 8 : 23),
-                _photoBanner(
-                  title: 'Gestão agrícola em suas mãos.',
-                  subtitle: 'Precisão e controle em cada operação.',
-                  height: compact ? 134 : 175,
+                Center(
+                  child: Image.asset(
+                    _brand,
+                    key: const Key('login-logo'),
+                    width: landscape ? 390 : 290,
+                    height: landscape ? 98 : 76,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                SizedBox(height: compact ? 10 : 21),
-                _sectionLabel('ACESSO À PLATAFORMA'),
+                SizedBox(height: compact ? 15 : 25),
+                Text(
+                  'ACESSO À PLATAFORMA',
+                  style: TextStyle(
+                    color: _muted,
+                    fontSize: landscape ? 14 : 11,
+                    letterSpacing: 1.7,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 SizedBox(height: compact ? 4 : 9),
-                const Text(
+                Text(
                   'Entre na sua conta',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: landscape ? 31 : 24,
                     fontWeight: FontWeight.w800,
                     color: _onAccent,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Acesse com sua conta EAVision pelo SmartFarm Atlantic.',
-                  style: TextStyle(color: _muted, fontSize: 13),
+                  style: TextStyle(
+                    color: _muted,
+                    fontSize: landscape ? 16 : 13,
+                  ),
                 ),
-                SizedBox(height: compact ? 10 : 19),
+                SizedBox(height: compact ? 15 : 21),
                 Container(
+                  key: const Key('login-form-panel'),
                   decoration: _panelDecoration(borderColor: _outline),
-                  padding: EdgeInsets.all(compact ? 13 : 18),
+                  padding: EdgeInsets.all(landscape ? 22 : (compact ? 13 : 18)),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -526,38 +545,50 @@ class _SmartFarmHomeState extends State<_SmartFarmHome> {
                           controller: _username,
                           textInputAction: TextInputAction.next,
                           autocorrect: false,
-                          decoration: const InputDecoration(
+                          style: TextStyle(fontSize: landscape ? 18 : 15),
+                          decoration: InputDecoration(
                             labelText: 'Usuário',
-                            prefixIcon: Icon(Icons.person_outline, color: _muted),
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color: _muted,
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: landscape ? 20 : 15,
+                            ),
                           ),
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                                  ? 'Informe seu usuário'
-                                  : null,
+                              ? 'Informe seu usuário'
+                              : null,
                         ),
-                        SizedBox(height: compact ? 9 : 13),
+                        SizedBox(height: landscape ? 16 : (compact ? 9 : 13)),
                         TextFormField(
                           key: const Key('password'),
                           controller: _password,
                           obscureText: true,
-                          decoration: const InputDecoration(
+                          style: TextStyle(fontSize: landscape ? 18 : 15),
+                          decoration: InputDecoration(
                             labelText: 'Senha',
                             prefixIcon: Icon(Icons.lock_outline, color: _muted),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: landscape ? 20 : 15,
+                            ),
                           ),
-                          validator: (value) =>
-                              value == null || value.isEmpty
-                                  ? 'Informe sua senha'
-                                  : null,
+                          validator: (value) => value == null || value.isEmpty
+                              ? 'Informe sua senha'
+                              : null,
                           onFieldSubmitted: (_) => _login(),
                         ),
-                        SizedBox(height: compact ? 10 : 18),
+                        SizedBox(height: landscape ? 19 : (compact ? 10 : 18)),
                         FilledButton.icon(
                           key: const Key('submit-login'),
                           onPressed: _busy ? null : _login,
                           style: FilledButton.styleFrom(
                             backgroundColor: _accent,
                             foregroundColor: _onAccent,
-                            minimumSize: const Size.fromHeight(51),
+                            minimumSize: Size.fromHeight(landscape ? 60 : 51),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -565,7 +596,10 @@ class _SmartFarmHomeState extends State<_SmartFarmHome> {
                           icon: const Icon(Icons.login_rounded, size: 19),
                           label: Text(
                             _busy ? 'Entrando...' : 'Entrar no SmartFarm',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              fontSize: landscape ? 17 : 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -584,8 +618,11 @@ class _SmartFarmHomeState extends State<_SmartFarmHome> {
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.verified_user_outlined,
-                        color: _positive, size: 15),
+                    Icon(
+                      Icons.verified_user_outlined,
+                      color: _positive,
+                      size: 15,
+                    ),
                     SizedBox(width: 7),
                     Expanded(
                       child: Text(

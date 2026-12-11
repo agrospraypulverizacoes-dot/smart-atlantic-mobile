@@ -31,13 +31,17 @@ class FakeGateway extends SmartFarmGateway {
   Future<List<SmartFarmRecord>> records(SmartFarmResource resource) async {
     if (resource == SmartFarmResource.plots) {
       plotRequests++;
-      return [const SmartFarmRecord({'id': 123, 'name': 'Talhão de teste'})];
+      return [
+        const SmartFarmRecord({'id': 123, 'name': 'Talhão de teste'}),
+      ];
     }
     if (resource == SmartFarmResource.devices) {
-      return [const SmartFarmRecord({
-        'uavAlias': 'AT-DRONE-1',
-        'uavNickname': 'Drone da fazenda',
-      })];
+      return [
+        const SmartFarmRecord({
+          'uavAlias': 'AT-DRONE-1',
+          'uavNickname': 'Drone da fazenda',
+        }),
+      ];
     }
     return [];
   }
@@ -53,7 +57,8 @@ class FakeGateway extends SmartFarmGateway {
 
   @override
   Future<Map<String, dynamic>> moduleDetail(
-    SmartFarmModule module, SmartFarmRecord record,
+    SmartFarmModule module,
+    SmartFarmRecord record,
   ) async {
     if (module == SmartFarmModule.devices) {
       deviceStatsRequests++;
@@ -69,7 +74,9 @@ class FakeGateway extends SmartFarmGateway {
 }
 
 void main() {
-  testWidgets('talhões exibem filtro de demanda e somente favoritos', (tester) async {
+  testWidgets('talhões exibem filtro de demanda e somente favoritos', (
+    tester,
+  ) async {
     final gateway = FakeGateway()..user = 'piloto';
     await tester.pumpWidget(SmartFarmApp(gateway: gateway));
     await tester.pumpAndSettle();
@@ -88,7 +95,9 @@ void main() {
     expect(find.text('Talhão de teste'), findsOneWidget);
   });
 
-  testWidgets('detalhes do drone e edição de apelido persistente', (tester) async {
+  testWidgets('detalhes do drone e edição de apelido persistente', (
+    tester,
+  ) async {
     final gateway = FakeGateway()..user = 'piloto';
     await tester.pumpWidget(SmartFarmApp(gateway: gateway));
     await tester.pumpAndSettle();
@@ -124,12 +133,11 @@ void main() {
       'fieldId': 25,
       'fieldName': 'Talhão de teste',
     });
-    await tester.pumpWidget(MaterialApp(
-      home: SmartFarmPlotMapPage(
-        gateway: FakeGateway(),
-        record: record,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SmartFarmPlotMapPage(gateway: FakeGateway(), record: record),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Detalhes do talhão'), findsOneWidget);
@@ -144,7 +152,9 @@ void main() {
     expect(find.text('Detalhes do talhão'), findsOneWidget);
   });
 
-  testWidgets('cartões de drones exibem área e horas da EAVision', (tester) async {
+  testWidgets('cartões de drones exibem área e horas da EAVision', (
+    tester,
+  ) async {
     final gateway = FakeGateway()..user = 'piloto';
     await tester.pumpWidget(SmartFarmApp(gateway: gateway));
     await tester.pumpAndSettle();
@@ -160,12 +170,34 @@ void main() {
     expect(gateway.deviceStatsRequests, 1);
   });
 
+  testWidgets('formulário amplo e logo maior no controle RC60', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(SmartFarmApp(gateway: FakeGateway()));
+    await tester.pumpAndSettle();
+
+    final form = find.byKey(const Key('login-form-panel'));
+    final logo = find.byKey(const Key('login-logo'));
+    expect(form, findsOneWidget);
+    expect(logo, findsOneWidget);
+    expect(tester.getSize(form).width, greaterThan(650));
+    expect(tester.getSize(form).width, lessThan(770));
+    expect(tester.getSize(logo).width, closeTo(390, 5));
+    expect(find.text('Gestão agrícola em suas mãos.'), findsNothing);
+    expect(find.text('Entre na sua conta'), findsOneWidget);
+    expect(find.byKey(const Key('username')), findsOneWidget);
+    expect(find.byKey(const Key('password')), findsOneWidget);
+    expect(find.byKey(const Key('submit-login')), findsOneWidget);
+  });
   testWidgets('login, consulta de talhoes e logout', (tester) async {
     final gateway = FakeGateway();
     await tester.pumpWidget(SmartFarmApp(gateway: gateway));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gestão agrícola em suas mãos.'), findsOneWidget);
+    expect(find.text('Entre na sua conta'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('username')), 'piloto');
     await tester.enterText(find.byKey(const Key('password')), 'teste');
     await tester.tap(find.byKey(const Key('submit-login')));
